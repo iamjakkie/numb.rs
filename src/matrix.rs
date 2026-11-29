@@ -311,6 +311,10 @@ where
     pub fn len(&self) -> usize {
         M * N
     }
+
+    pub fn is_empty(&self) -> bool {
+        self.len() == 0
+    }
 }
 
 #[derive(Debug)]
