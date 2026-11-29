@@ -314,11 +314,6 @@ where
 }
 
 #[derive(Debug)]
-pub struct NumWrapper<T: Num>(T)
-where
-    T: Debug + Num + Copy;
-
-#[derive(Debug)]
 pub struct RowVector<T, const N: usize>(pub Matrix<T, 1, N>)
 where
     T: Debug + Num + Copy + ToPrimitive;
