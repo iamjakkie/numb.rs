@@ -1,6 +1,4 @@
 use crate::Matrix;
-use core::fmt::Debug;
-use num::Float;
 
 #[allow(dead_code)]
 pub enum Axis {
@@ -13,7 +11,7 @@ pub enum Axis {
 
 // Rotations
 #[allow(dead_code)]
-pub fn generate_rotation_2d<T: Float + Debug + Copy>(angle: f32) -> Matrix<f32, 2, 2> {
+pub fn generate_rotation_2d(angle: f32) -> Matrix<f32, 2, 2> {
     let cos = angle.cos();
     let sin = angle.sin();
     Matrix::new([[cos, -sin], [sin, cos]])
