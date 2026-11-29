@@ -27,9 +27,9 @@ where
         T: Neg<Output = T>,
     {
         let mut data = Vec::with_capacity(M * N);
-        for i in 0..M {
-            for j in 0..N {
-                data.push(self.elements[i][j]);
+        for row in &self.elements {
+            for value in row {
+                data.push(*value);
             }
         }
         DynMatrix::new(M, N, data)
@@ -817,16 +817,16 @@ where
         // If exponent is zero, return the identity matrix
         if exponent == 0 {
             let mut identity = Self::zeros();
-            for i in 0..N {
-                identity.elements[i][i] = T::one();
+            for (i, row) in identity.elements.iter_mut().enumerate() {
+                row[i] = T::one();
             }
             return identity;
         }
 
         // Initialize result to the identity matrix
         let mut result = Self::zeros();
-        for i in 0..N {
-            result.elements[i][i] = T::one();
+        for (i, row) in result.elements.iter_mut().enumerate() {
+            row[i] = T::one();
         }
 
         // Start base as the current matrix
