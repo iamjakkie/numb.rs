@@ -1,6 +1,6 @@
 use core::fmt::Debug;
 use core::ops::{Add, BitXor, Mul, Neg, Sub};
-use num::{Num, ToPrimitive};
+use num::{Float, Num, ToPrimitive};
 
 #[cfg(not(feature = "std"))]
 use num_traits::{Float, Signed};
@@ -329,26 +329,27 @@ where
         RowVector(matrix)
     }
 
-    pub fn magnitude(&self) -> f64 {
-        self.0.elements[0]
-            .iter()
-            .map(|&x| {
-                let x_f64 = x.to_f64().expect("Conversion to f64 failed");
-                x_f64 * x_f64
-            })
-            .sum::<f64>()
-            .sqrt()
-    }
-
     pub fn dot(&self, other: &RowVector<T, N>) -> T {
         self.0.elements[0]
             .iter()
             .zip(other.0.elements[0].iter())
             .fold(T::zero(), |acc, (&a, &b)| acc + a * b)
     }
+}
 
-    pub fn angle_between(&self, other: &RowVector<T, N>) -> f64 {
-        let dot_product = self.dot(other).to_f64().expect("Conversion to f64 failed");
+impl<T, const N: usize> RowVector<T, N>
+where
+    T: Debug + Num + Copy + ToPrimitive + Float,
+{
+    pub fn magnitude(&self) -> T {
+        self.0.elements[0]
+            .iter()
+            .fold(T::zero(), |acc, &x| acc + x * x)
+            .sqrt()
+    }
+
+    pub fn angle_between(&self, other: &RowVector<T, N>) -> T {
+        let dot_product = self.dot(other);
         let magnitudes = self.magnitude() * other.magnitude();
         let cos_theta = dot_product / magnitudes;
         cos_theta.acos()
