@@ -198,12 +198,14 @@ where
         Some(Matrix::new(result))
     }
 
+    #[cfg(not(feature = "std"))]
     fn determinant_2x2(&self) -> T {
         assert!(M == 2 && N == 2, "Matrix must be 2x2 for this function.");
         self.elements[0][0] * self.elements[1][1] - self.elements[0][1] * self.elements[1][0]
     }
 
     /// Determinant for 3x3 matrix
+    #[cfg(not(feature = "std"))]
     fn determinant_3x3(&self) -> T {
         assert!(M == 3 && N == 3, "Matrix must be 3x3 for this function.");
         let a = self.elements[0][0];
