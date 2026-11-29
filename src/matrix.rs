@@ -1,9 +1,10 @@
 use core::fmt::Debug;
 use core::ops::{Add, BitXor, Mul, Neg, Sub};
-use num::{Float, Num, ToPrimitive};
+use num::{Num, ToPrimitive};
+use num_traits::Float;
 
 #[cfg(not(feature = "std"))]
-use num_traits::{Float, Signed};
+use num_traits::Signed;
 
 #[derive(Debug, Clone, PartialEq, Copy)]
 pub struct Matrix<T, const M: usize, const N: usize>
