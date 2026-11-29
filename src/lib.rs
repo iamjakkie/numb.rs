@@ -49,8 +49,10 @@ macro_rules! vector {
     // Case 4: Explicit row vector
     ([ $($x:expr),+ $(,)? ]) => {{
         const SIZE: usize = [$($x),*].len();
-        $crate::RowVector::new($crate::Matrix::<_, 1, SIZE>::new([[$($x),*]])) // Row vector with explicit elements
+        $crate::RowVector::new($crate::Matrix::<f64, 1, SIZE>::new([[$($x as f64),*]])) // Row vector with explicit elements
     }};
+
+
     // TODO: hardcode macro up to ?? elements, otherwise use constructor
     // ([ $x:expr, $y:expr ]) => {{
     //     $crate::RowVector::new($crate::Matrix::<_, 1, 2>::new([[ $x, $y ]])) // Row vector with explicit elements
