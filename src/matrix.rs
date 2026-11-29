@@ -190,8 +190,8 @@ where
         let mut result = [[0.0; N]; M];
         for i in 0..M {
             for j in 0..N {
-                result[i][j] = (augmented[i][j + N] * 10f64.powi(precision as i32)).round()
-                    / 10f64.powi(precision as i32);
+                result[i][j] = (augmented[i][j + N] * 10f64.powi(precision)).round()
+                    / 10f64.powi(precision);
             }
         }
 
