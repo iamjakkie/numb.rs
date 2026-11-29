@@ -1,5 +1,8 @@
 use crate::Matrix;
 
+#[cfg(not(feature = "std"))]
+use num::Float;
+
 #[allow(dead_code)]
 pub enum Axis {
     X,
