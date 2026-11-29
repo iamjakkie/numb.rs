@@ -760,7 +760,6 @@ where
     fn mul(self, other: RowVector<T, M>) -> Self::Output {
         let mut result = [[T::zero(); M]; N]; // Create a zero-initialized matrix of size N x M
 
-        for (i, row) in result.iter_mut().enumerate().take(N) 
         for i in 0..N {
             for j in 0..M {
                 result[i][j] = self.0.elements[i][0] * other.0.elements[0][j];
