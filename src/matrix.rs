@@ -3,7 +3,7 @@ use core::ops::{Add, BitXor, Mul, Neg, Sub};
 use num::{Num, ToPrimitive};
 
 #[cfg(not(feature = "std"))]
-use num_traits::Float;
+use num_traits::{Float, Signed};
 
 #[derive(Debug, Clone, PartialEq, Copy)]
 pub struct Matrix<T, const M: usize, const N: usize>
@@ -27,9 +27,9 @@ where
         T: Neg<Output = T>,
     {
         let mut data = Vec::with_capacity(M * N);
-        for i in 0..M {
-            for j in 0..N {
-                data.push(self.elements[i][j]);
+        for row in &self.elements {
+            for value in row {
+                data.push(*value);
             }
         }
         DynMatrix::new(M, N, data)
@@ -111,17 +111,17 @@ where
 
     pub fn identity() -> Self {
         let mut elements = [[T::zero(); N]; M];
-        for i in 0..M {
-            elements[i][i] = T::one();
+        for (i, row) in elements.iter_mut().enumerate() {
+            row[i] = T::one();
         }
         Self { elements }
     }
 
     pub fn transpose(self) -> Matrix<T, N, M> {
         let mut elements = [[T::zero(); M]; N];
-        for i in 0..M {
-            for j in 0..N {
-                elements[j][i] = self.elements[i][j];
+        for (i, src_row) in self.elements.iter().enumerate() {
+            for (j, value) in src_row.iter().enumerate() {
+                elements[j][i] = *value;
             }
         }
         Matrix::new(elements)
@@ -142,12 +142,10 @@ where
 
         // Create an augmented matrix [A | I] as f64
         let mut augmented = vec![vec![0.0_f64; aug_cols]; M];
-        for i in 0..M {
-            for j in 0..N {
-                augmented[i][j] = self.elements[i][j]
-                    .to_f64()
-                    .expect("Conversion to f64 failed");
-                augmented[i][j + N] = if i == j { 1.0 } else { 0.0 };
+        for (i, (src_row, dst_row)) in self.elements.iter().zip(augmented.iter_mut()).enumerate() {
+            for (j, value) in src_row.iter().enumerate() {
+                dst_row[j] = value.to_f64().expect("Conversion to f64 failed");
+                dst_row[j + N] = if i == j { 1.0 } else { 0.0 };
             }
         }
 
@@ -171,16 +169,17 @@ where
 
             // Scale the row to make the pivot 1
             let divisor = augmented[i][i];
-            for j in 0..aug_cols {
-                augmented[i][j] /= divisor;
+            for value in &mut augmented[i] {
+                *value /= divisor;
             }
 
             // Perform row operations to make the other elements in the column zero
             for j in 0..M {
                 if i != j {
                     let factor = augmented[j][i];
-                    for k in 0..aug_cols {
-                        augmented[j][k] -= factor * augmented[i][k];
+                    let pivot_row = augmented[i].clone();
+                    for (dst, src) in augmented[j].iter_mut().zip(pivot_row.iter()) {
+                        *dst -= factor * src;
                     }
                 }
             }
@@ -190,20 +189,22 @@ where
         let mut result = [[0.0; N]; M];
         for i in 0..M {
             for j in 0..N {
-                result[i][j] = (augmented[i][j + N] * 10f64.powi(precision as i32)).round()
-                    / 10f64.powi(precision as i32);
+                result[i][j] =
+                    (augmented[i][j + N] * 10f64.powi(precision)).round() / 10f64.powi(precision);
             }
         }
 
         Some(Matrix::new(result))
     }
 
+    #[cfg(not(feature = "std"))]
     fn determinant_2x2(&self) -> T {
         assert!(M == 2 && N == 2, "Matrix must be 2x2 for this function.");
         self.elements[0][0] * self.elements[1][1] - self.elements[0][1] * self.elements[1][0]
     }
 
     /// Determinant for 3x3 matrix
+    #[cfg(not(feature = "std"))]
     fn determinant_3x3(&self) -> T {
         assert!(M == 3 && N == 3, "Matrix must be 3x3 for this function.");
         let a = self.elements[0][0];
@@ -219,7 +220,7 @@ where
         a * (e * i - f * h) - b * (d * i - f * g) + c * (d * h - e * g)
     }
 
-    /// Determinant for NxN matrix
+    // Determinant for NxN matrix
     // pub fn determinant(&self) -> T {
     //     assert!(M == N, "Matrix must be square to compute determinant.");
 
@@ -239,7 +240,7 @@ where
     //     }
     // }
 
-    /// Compute the minor matrix by removing the specified row and column
+    // Compute the minor matrix by removing the specified row and column
     // fn minor(&self, row: usize, col: usize) -> Matrix<T, M, N> {
     //     assert!(M > 1 && N > 1, "Matrix must be larger than 1x1 to compute a minor.");
 
@@ -309,12 +310,11 @@ where
     pub fn len(&self) -> usize {
         M * N
     }
-}
 
-#[derive(Debug)]
-pub struct NumWrapper<T: Num>(T)
-where
-    T: Debug + Num + Copy;
+    pub fn is_empty(&self) -> bool {
+        self.len() == 0
+    }
+}
 
 #[derive(Debug)]
 pub struct RowVector<T, const N: usize>(pub Matrix<T, 1, N>)
@@ -458,9 +458,12 @@ where
         );
 
         let mut elements = [[T::zero(); N]; M];
-        for i in 0..M {
-            for j in 0..N {
-                elements[i][j] = self.elements[i][j] + other.elements[i][j];
+        for (row, (a_row, b_row)) in elements
+            .iter_mut()
+            .zip(self.elements.iter().zip(other.elements.iter()))
+        {
+            for (dst, (a, b)) in row.iter_mut().zip(a_row.iter().zip(b_row.iter())) {
+                *dst = *a + *b;
             }
         }
 
@@ -565,9 +568,12 @@ where
         //     .expect("Matrix size mismatch");
 
         let mut elements = [[T::zero(); N]; M];
-        for i in 0..M {
-            for j in 0..N {
-                elements[i][j] = self.elements[i][j] - other.elements[i][j];
+        for (row, (a_row, b_row)) in elements
+            .iter_mut()
+            .zip(self.elements.iter().zip(other.elements.iter()))
+        {
+            for (dst, (a, b)) in row.iter_mut().zip(a_row.iter().zip(b_row.iter())) {
+                *dst = *a - *b;
             }
         }
 
@@ -621,9 +627,9 @@ where
         //     .expect("Matrix size mismatch");
 
         let mut elements = [[T::zero(); N]; M];
-        for i in 0..M {
-            for j in 0..N {
-                elements[i][j] = self.elements[i][j] * scalar_t;
+        for (row, src_row) in elements.iter_mut().zip(self.elements.iter()) {
+            for (dst, src) in row.iter_mut().zip(src_row.iter()) {
+                *dst = *src * scalar_t;
             }
         }
         Self::new(elements)
@@ -641,10 +647,10 @@ where
         // Ensure the matrices can be multiplied
         let mut result = [[T::zero(); P]; M];
 
-        for i in 0..M {
-            for j in 0..P {
+        for (i, result_row) in result.iter_mut().enumerate() {
+            for (j, result_elem) in result_row.iter_mut().enumerate() {
                 for k in 0..N {
-                    result[i][j] = result[i][j] + (self.elements[i][k] * other.elements[k][j]);
+                    *result_elem = *result_elem + (self.elements[i][k] * other.elements[k][j]);
                 }
             }
         }
@@ -662,9 +668,9 @@ where
     fn mul(self, vector: ColumnVector<T, N>) -> Self::Output {
         let mut result = [[T::zero(); 1]; M]; // M rows, 1 column
 
-        for i in 0..M {
-            for j in 0..N {
-                result[i][0] = result[i][0] + (self.elements[i][j] * vector.0.elements[j][0]);
+        for (i, result_row) in result.iter_mut().enumerate() {
+            for (j, component) in vector.0.elements.iter().enumerate() {
+                result_row[0] = result_row[0] + (self.elements[i][j] * component[0]);
             }
         }
 
@@ -681,9 +687,9 @@ where
     fn mul(self, matrix: Matrix<T, M, N>) -> Self::Output {
         let mut result = [[T::zero(); N]; 1]; // 1 row, N columns
 
-        for i in 0..N {
-            for j in 0..M {
-                result[0][i] = result[0][i] + (self.0.elements[0][j] * matrix.elements[j][i]);
+        for (i, dst) in result[0].iter_mut().enumerate() {
+            for (j, src_row) in matrix.elements.iter().enumerate() {
+                *dst = *dst + (self.0.elements[0][j] * src_row[i]);
             }
         }
 
@@ -763,9 +769,9 @@ where
     fn mul(self, other: RowVector<T, M>) -> Self::Output {
         let mut result = [[T::zero(); M]; N]; // Create a zero-initialized matrix of size N x M
 
-        for i in 0..N {
-            for j in 0..M {
-                result[i][j] = self.0.elements[i][0] * other.0.elements[0][j];
+        for (i, result_row) in result.iter_mut().enumerate() {
+            for (j, dst) in result_row.iter_mut().enumerate() {
+                *dst = self.0.elements[i][0] * other.0.elements[0][j];
             }
         }
 
@@ -811,16 +817,16 @@ where
         // If exponent is zero, return the identity matrix
         if exponent == 0 {
             let mut identity = Self::zeros();
-            for i in 0..N {
-                identity.elements[i][i] = T::one();
+            for (i, row) in identity.elements.iter_mut().enumerate() {
+                row[i] = T::one();
             }
             return identity;
         }
 
         // Initialize result to the identity matrix
         let mut result = Self::zeros();
-        for i in 0..N {
-            result.elements[i][i] = T::one();
+        for (i, row) in result.elements.iter_mut().enumerate() {
+            row[i] = T::one();
         }
 
         // Start base as the current matrix
@@ -830,9 +836,9 @@ where
         // Repeated squaring algorithm
         while exp > 0 {
             if exp % 2 == 1 {
-                result = result * base.clone(); // Multiply when the current bit is set
+                result = result * base; // Multiply when the current bit is set
             }
-            base = base.clone() * base; // Square the base
+            base = base * base; // Square the base
             exp /= 2;
         }
 

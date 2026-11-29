@@ -1,3 +1,5 @@
+#![allow(non_snake_case)]
+
 #[cfg(test)]
 mod tests {
     use numbrs::{complex, identity_matrix, matrix, vector, Matrix};
@@ -57,17 +59,17 @@ mod tests {
             ])
         );
 
-        let mixed = matrix![[12.0, complex!(1, 2)], [complex!(0, -1), 4.0]];
-
-        // let mixed = matrix![[12.0, complex!(1, 2)]];
-        // assert_eq!(mixed, Matrix::new([[12.0, complex!(1, 2)],]));
+        let mixed = matrix![[12.0.into(), complex!(1, 2)], [complex!(0, -1), 4.0.into()]];
+        assert_eq!(
+            mixed,
+            Matrix::new([[12.0.into(), complex!(1, 2)], [complex!(0, -1), 4.0.into()],])
+        );
     }
 
     #[test]
     fn test_matrix_add() {
         let A = matrix![[1, 3], [2, -1],];
         let B = matrix![[2, 1], [0, 1],];
-        let C = matrix![[1, 0, 1], [0, -1, 1],];
 
         let res = A + B;
         assert_eq!(res, matrix![[3, 4], [2, 0],]);
@@ -158,7 +160,7 @@ mod tests {
         // // assert_eq!(L, matrix![[1,0,0], [-2,1,0], [0,4,1],]);
         // assert_eq!(U, matrix![[3,1,6], [0,2,-4], [0,0,-1]]);
 
-        let c = matrix![[-2, 1, 3], [-4, 4, 1]];
+        // let c = matrix![[-2, 1, 3], [-4, 4, 1]];
         // let res = c.lu_decomposition();
     }
 

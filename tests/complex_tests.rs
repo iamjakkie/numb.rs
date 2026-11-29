@@ -166,8 +166,8 @@ mod tests {
 
     #[test]
     fn test_complex_root() {
-        let c = complex!(0, -1);
-        // c.r
+        // let c = complex!(0, -1);
+        // c.sqrt()
     }
 
     #[test]
