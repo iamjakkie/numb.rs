@@ -3,7 +3,7 @@ use core::ops::{Add, BitXor, Mul, Neg, Sub};
 use num::{Num, ToPrimitive};
 
 #[cfg(not(feature = "std"))]
-use num_traits::Float;
+use num_traits::{Float, Signed};
 
 #[derive(Debug, Clone, PartialEq, Copy)]
 pub struct Matrix<T, const M: usize, const N: usize>

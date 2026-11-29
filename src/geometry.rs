@@ -2,6 +2,7 @@ use crate::Matrix;
 use core::fmt::Debug;
 use num::Float;
 
+#[allow(dead_code)]
 pub enum Axis {
     X,
     Y,
@@ -11,6 +12,7 @@ pub enum Axis {
 // Reflections placeholder
 
 // Rotations
+#[allow(dead_code)]
 pub fn generate_rotation_2d<T: Float + Debug + Copy>(angle: f32) -> Matrix<f32, 2, 2> {
     let cos = angle.cos();
     let sin = angle.sin();
