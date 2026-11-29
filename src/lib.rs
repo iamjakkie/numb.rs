@@ -49,6 +49,7 @@ macro_rules! vector {
     // Case 4: Explicit row vector
     ([ $($x:expr),+ $(,)? ]) => {{
         const SIZE: usize = [$($x),*].len();
+        #[allow(clippy::unnecessary_cast)]
         $crate::RowVector::new($crate::Matrix::<f64, 1, SIZE>::new([[$($x as f64),*]])) // Row vector with explicit elements
     }};
 
@@ -65,8 +66,9 @@ macro_rules! vector {
     // Case 5: Explicit column vector
     ($( [ $x:expr ] ),+ $(,)?) => {{
         const SIZE: usize = [$([$x]),*].len();
-        $crate::ColumnVector::new($crate::Matrix::<_, SIZE, 1>::new([
-            $([$x]),* // Column vector with explicit elements
+        #[allow(clippy::unnecessary_cast)]
+        $crate::ColumnVector::new($crate::Matrix::<f64, SIZE, 1>::new([
+            $([$x as f64]),*
         ]))
     }};
 }
