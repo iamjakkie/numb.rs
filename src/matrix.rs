@@ -221,7 +221,7 @@ where
         a * (e * i - f * h) - b * (d * i - f * g) + c * (d * h - e * g)
     }
 
-    /// Determinant for NxN matrix
+    // Determinant for NxN matrix
     // pub fn determinant(&self) -> T {
     //     assert!(M == N, "Matrix must be square to compute determinant.");
 
@@ -241,7 +241,7 @@ where
     //     }
     // }
 
-    /// Compute the minor matrix by removing the specified row and column
+    // Compute the minor matrix by removing the specified row and column
     // fn minor(&self, row: usize, col: usize) -> Matrix<T, M, N> {
     //     assert!(M > 1 && N > 1, "Matrix must be larger than 1x1 to compute a minor.");
 
@@ -760,6 +760,7 @@ where
     fn mul(self, other: RowVector<T, M>) -> Self::Output {
         let mut result = [[T::zero(); M]; N]; // Create a zero-initialized matrix of size N x M
 
+        for (i, row) in result.iter_mut().enumerate().take(N) 
         for i in 0..N {
             for j in 0..M {
                 result[i][j] = self.0.elements[i][0] * other.0.elements[0][j];
@@ -827,9 +828,9 @@ where
         // Repeated squaring algorithm
         while exp > 0 {
             if exp % 2 == 1 {
-                result = result * base.clone(); // Multiply when the current bit is set
+                result = result * base; // Multiply when the current bit is set
             }
-            base = base.clone() * base; // Square the base
+            base = base * base; // Square the base
             exp /= 2;
         }
 
