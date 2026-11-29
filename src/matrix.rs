@@ -340,20 +340,15 @@ where
             .sqrt()
     }
 
-    pub fn dot(&self, other: &RowVector<T, N>) -> f64 {
+    pub fn dot(&self, other: &RowVector<T, N>) -> T {
         self.0.elements[0]
             .iter()
             .zip(other.0.elements[0].iter())
-            .map(|(&a, &b)| {
-                let a_f64 = a.to_f64().expect("Conversion to f64 failed");
-                let b_f64 = b.to_f64().expect("Conversion to f64 failed");
-                a_f64 * b_f64
-            })
-            .sum()
+            .fold(T::zero(), |acc, (&a, &b)| acc + a * b)
     }
 
     pub fn angle_between(&self, other: &RowVector<T, N>) -> f64 {
-        let dot_product = self.dot(other);
+        let dot_product = self.dot(other).to_f64().expect("Conversion to f64 failed");
         let magnitudes = self.magnitude() * other.magnitude();
         let cos_theta = dot_product / magnitudes;
         cos_theta.acos()
