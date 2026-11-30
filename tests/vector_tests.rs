@@ -106,6 +106,12 @@ mod tests {
         let dot = v * w;
         assert_eq!(dot, 1.0);
 
+        let d: i32 = vector![[1, 2, 3]].dot(&vector![[-3, 2, -1]]);
+        assert_eq!(d, -2);
+
+        let d: i64 = vector![[3_000_000_000_i64]].dot(&vector![[3_000_000_000_i64]]);
+        assert_eq!(d, 9_000_000_000_000_000_000);
+
         let v = vector![[0.1_f32, 0.2_f32, 0.3_f32]];
         let w = vector![[0.4_f32, 0.5_f32, 0.6_f32]];
         let dot = v.dot(&w);
@@ -205,6 +211,14 @@ mod tests {
         let w = vector![[-2.0, 0.0, -2.0, 0.0]];
         let angle = (v.angle_between(&w) * 10000.0).round() / 10000.0;
         assert_eq!(angle, 2.3562);
+
+        // Parallel vectors. These values make (u·v)/(|u||v|) = 1 + 2^-52,
+        // so acos is NaN unless the cosine is clamped back into [-1, 1].
+        let v = vector![[-1.5, -1.4, -1.3]];
+        let w = vector![[-3.0, -2.8, -2.6]];
+        let angle: f64 = v.angle_between(&w);
+        assert!(!angle.is_nan(), "angle is NaN");
+        assert!(angle.abs() < 1e-6, "angle {angle} is not within 1e-6 of 0");
     }
 
     #[test]
