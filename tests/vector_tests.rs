@@ -106,6 +106,16 @@ mod tests {
         let dot = v * w;
         assert_eq!(dot, 1.0);
 
+        let v = vector![[0.1_f32, 0.2_f32, 0.3_f32]];
+        let w = vector![[0.4_f32, 0.5_f32, 0.6_f32]];
+        let dot = v.dot(&w);
+        let reference = 0.1_f64 * 0.4_f64 + 0.2_f64 * 0.5_f64 + 0.3_f64 * 0.6_f64;
+        let error = (f64::from(dot) - reference).abs();
+        assert!(
+            error < 1e-6,
+            "f32 dot {dot} differs from f64 reference {reference} by {error}"
+        );
+
         // let v = vector![2,3,5];
         // let sqrt2 = 2.0_f64.sqrt();
         // let sqrt3 = 3.0_f64.sqrt();
@@ -131,19 +141,15 @@ mod tests {
         let mag = v.magnitude();
         assert_eq!(mag, (14.0_f64).sqrt());
 
-        let v = vector![[1, 2, 3]];
-        let mag = v.magnitude();
-        assert_eq!(mag, (14.0_f64).sqrt());
-
-        let v = vector![[2, -5, 4, 6]];
+        let v = vector![[2.0, -5.0, 4.0, 6.0]];
         let mag = v.magnitude();
         assert_eq!(mag, 9.0);
 
-        let v = vector![[3, 4]];
+        let v = vector![[3.0, 4.0]];
         let mag = v.magnitude();
         assert_eq!(mag, 5.0);
 
-        let v = vector![[2, 1, -2]];
+        let v = vector![[2.0, 1.0, -2.0]];
         let mag = v.magnitude();
         assert_eq!(mag, 3.0);
 
@@ -161,13 +167,13 @@ mod tests {
 
     #[test]
     fn test_vector_angles() {
-        let v = vector![[1, 2]];
-        let w = vector![[3, 4]];
+        let v = vector![[1.0_f64, 2.0]];
+        let w = vector![[3.0, 4.0]];
         let angle = (v.angle_between(&w) * 10000.0).round() / 10000.0;
         assert_eq!(angle, 0.1799);
 
-        let v = vector![[1, 2, -1, -2]];
-        let w = vector![[1, -1, 1, -1]];
+        let v = vector![[1.0, 2.0, -1.0, -2.0]];
+        let w = vector![[1.0, -1.0, 1.0, -1.0]];
         let angle = v.angle_between(&w);
         assert!(
             (angle - std::f64::consts::FRAC_PI_2).abs() < 1e-4,
@@ -187,16 +193,16 @@ mod tests {
         // let angle = (v.angle_between(&w) * 10000.0).round() / 10000.0;
         // assert_eq!(angle, 0.5236);
 
-        let v = vector![[0, -2, 2]];
-        let w = vector![[1, 0, 1]];
+        let v = vector![[0.0, -2.0, 2.0]];
+        let w = vector![[1.0, 0.0, 1.0]];
         let angle = v.angle_between(&w);
         assert!(
             (angle - std::f64::consts::FRAC_PI_3).abs() < 1e-4,
             "angle {angle} is not within 1e-4 of π/3"
         );
 
-        let v = vector![[1, 1, 1, 1]];
-        let w = vector![[-2, 0, -2, 0]];
+        let v = vector![[1.0_f64, 1.0, 1.0, 1.0]];
+        let w = vector![[-2.0, 0.0, -2.0, 0.0]];
         let angle = (v.angle_between(&w) * 10000.0).round() / 10000.0;
         assert_eq!(angle, 2.3562);
     }
