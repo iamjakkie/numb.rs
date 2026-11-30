@@ -4,16 +4,6 @@
 mod tests {
     use numbrs::{complex, identity_matrix, matrix, vector, Matrix};
 
-    fn as_f64<const M: usize, const N: usize>(m: Matrix<i32, M, N>) -> Matrix<f64, M, N> {
-        let mut elements = [[0.0; N]; M];
-        for (dst_row, src_row) in elements.iter_mut().zip(m.elements) {
-            for (dst, src) in dst_row.iter_mut().zip(src_row) {
-                *dst = src as f64;
-            }
-        }
-        Matrix::new(elements)
-    }
-
     #[test]
     fn test_matrix_macro() {
         let float = matrix![[1.0, 2.0, 3.0], [4.0, 5.0, 6.0], [7.0, 8.0, 9.0],];
@@ -206,7 +196,7 @@ mod tests {
         let res = A * 2 - B * 3;
         assert_eq!(res, matrix![[-4, 3], [4, -5],]);
 
-        let A = as_f64(matrix![[1, 2], [3, 4]]);
+        let A = matrix![[1, 2], [3, 4],];
         let v = vector![[2], [-1]];
         let res = A * v;
         assert_eq!(res, vector![[0], [2]]);
@@ -309,13 +299,13 @@ mod tests {
         assert_eq!(res, matrix![[1, 1, 0, -1], [0, 2, 4, 0], [3, 4, 2, 1],]);
 
         let y = vector![[3, 2, 1, 4]];
-        let x = vector![[1], [2], [3], [4]];
+        let x = vector![[1.0], [2.0], [3.0], [4.0]];
         let res = y * x;
         assert_eq!(res, 26.0);
 
-        let A = as_f64(matrix![[1, 2], [3, 4], [5, 6]]);
-        let B = as_f64(matrix![[1, 2], [3, 4]]);
-        let C = as_f64(matrix![[1, 2, 3], [4, 5, 6]]);
+        let A = matrix![[1, 2], [3, 4], [5, 6],];
+        let B = matrix![[1, 2], [3, 4],];
+        let C = matrix![[1, 2, 3], [4, 5, 6],];
 
         let x = vector![[0], [-1], [-2]];
         let y = vector![[1], [-1]];

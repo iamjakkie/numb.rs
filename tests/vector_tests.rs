@@ -2,16 +2,6 @@
 mod tests {
     use numbrs::{matrix, vector, Matrix};
 
-    fn as_f64<const M: usize, const N: usize>(m: Matrix<i32, M, N>) -> Matrix<f64, M, N> {
-        let mut elements = [[0.0; N]; M];
-        for (dst_row, src_row) in elements.iter_mut().zip(m.elements) {
-            for (dst, src) in dst_row.iter_mut().zip(src_row) {
-                *dst = src as f64;
-            }
-        }
-        Matrix::new(elements)
-    }
-
     #[test]
     fn test_vector_macro() {
         let v = vector![[1.0, 2.0, 3.0]];
@@ -24,7 +14,7 @@ mod tests {
         assert_eq!(empty, matrix![[]]);
 
         let int = vector![[1, 2, 3]];
-        assert_eq!(int, as_f64(matrix![[1, 2, 3]]));
+        assert_eq!(int, matrix![[1.0, 2.0, 3.0]]);
 
         let zeros = vector![[0; 3]];
         assert_eq!(zeros, matrix![[0, 0, 0]]);
@@ -237,12 +227,12 @@ mod tests {
         let result = v3 * 4 - v2 * 2;
         assert_eq!(result, vector![[6, 4, -2]]);
 
-        let u = vector![[1], [0]];
+        let u = vector![[1.0], [0.0]];
         // TODO define
         // let u_t = u.transpose();
         let u_t = vector![[1, 0]];
         let res = u * u_t;
-        assert_eq!(res, as_f64(matrix![[1, 0], [0, 0]]));
+        assert_eq!(res, matrix![[1.0, 0.0], [0.0, 0.0]]);
 
         let res = u_t * u;
         assert_eq!(res, 1.0);
