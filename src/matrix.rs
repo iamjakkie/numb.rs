@@ -1,9 +1,10 @@
 use core::fmt::Debug;
 use core::ops::{Add, BitXor, Mul, Neg, Sub};
 use num::{Num, ToPrimitive};
+use num_traits::Float;
 
 #[cfg(not(feature = "std"))]
-use num_traits::{Float, Signed};
+use num_traits::Signed;
 
 #[derive(Debug, Clone, PartialEq, Copy)]
 pub struct Matrix<T, const M: usize, const N: usize>
@@ -329,33 +330,32 @@ where
         RowVector(matrix)
     }
 
-    pub fn magnitude(&self) -> f64 {
-        self.0.elements[0]
-            .iter()
-            .map(|&x| {
-                let x_f64 = x.to_f64().expect("Conversion to f64 failed");
-                x_f64 * x_f64
-            })
-            .sum::<f64>()
-            .sqrt()
-    }
-
-    pub fn dot(&self, other: &RowVector<T, N>) -> f64 {
+    pub fn dot(&self, other: &RowVector<T, N>) -> T {
         self.0.elements[0]
             .iter()
             .zip(other.0.elements[0].iter())
-            .map(|(&a, &b)| {
-                let a_f64 = a.to_f64().expect("Conversion to f64 failed");
-                let b_f64 = b.to_f64().expect("Conversion to f64 failed");
-                a_f64 * b_f64
-            })
-            .sum()
+            .fold(T::zero(), |acc, (&a, &b)| acc + a * b)
+    }
+}
+
+impl<T, const N: usize> RowVector<T, N>
+where
+    T: Debug + Float,
+{
+    pub fn magnitude(&self) -> T {
+        self.0.elements[0]
+            .iter()
+            .fold(T::zero(), |acc, &x| acc + x * x)
+            .sqrt()
     }
 
-    pub fn angle_between(&self, other: &RowVector<T, N>) -> f64 {
+    pub fn angle_between(&self, other: &RowVector<T, N>) -> T {
         let dot_product = self.dot(other);
         let magnitudes = self.magnitude() * other.magnitude();
-        let cos_theta = dot_product / magnitudes;
+        // Strang, Introduction to Linear Algebra: cos θ = (u·v) / (|u| |v|).
+        // acos is undefined outside [-1, 1], and rounding can push the quotient
+        // just past either endpoint.
+        let cos_theta = (dot_product / magnitudes).clamp(-T::one(), T::one());
         cos_theta.acos()
     }
 }
