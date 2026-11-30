@@ -340,7 +340,7 @@ where
 
 impl<T, const N: usize> RowVector<T, N>
 where
-    T: Debug + Num + Copy + ToPrimitive + Float,
+    T: Debug + Float,
 {
     pub fn magnitude(&self) -> T {
         self.0.elements[0]
