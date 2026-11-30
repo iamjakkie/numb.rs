@@ -299,9 +299,9 @@ mod tests {
         assert_eq!(res, matrix![[1, 1, 0, -1], [0, 2, 4, 0], [3, 4, 2, 1],]);
 
         let y = vector![[3, 2, 1, 4]];
-        let x = vector![[1.0], [2.0], [3.0], [4.0]];
+        let x = vector![[1], [2], [3], [4]];
         let res = y * x;
-        assert_eq!(res, 26.0);
+        assert_eq!(res, 26);
 
         let A = matrix![[1, 2], [3, 4], [5, 6],];
         let B = matrix![[1, 2], [3, 4],];
