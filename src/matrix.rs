@@ -352,7 +352,10 @@ where
     pub fn angle_between(&self, other: &RowVector<T, N>) -> T {
         let dot_product = self.dot(other);
         let magnitudes = self.magnitude() * other.magnitude();
-        let cos_theta = dot_product / magnitudes;
+        // Strang, Introduction to Linear Algebra: cos θ = (u·v) / (|u| |v|).
+        // acos is undefined outside [-1, 1], and rounding can push the quotient
+        // just past either endpoint.
+        let cos_theta = (dot_product / magnitudes).clamp(-T::one(), T::one());
         cos_theta.acos()
     }
 }
